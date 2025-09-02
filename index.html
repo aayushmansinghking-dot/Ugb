@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JP Residency Registration</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      width: 70%;
+      margin: 30px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    fieldset {
+      margin-bottom: 15px;
+      border: 2px solid #ccc;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    legend {
+      font-weight: bold;
+      color: #444;
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px;
+    }
+    input, select {
+      width: 98%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>New Registration - JP Residency</h2>
+    <form id="registrationForm">
+
+      <!-- Personal Information -->
+      <fieldset>
+        <legend>Personal Information</legend>
+        <label>Full Name</label>
+        <input type="text" id="fullName" required>
+        <label>Gender</label>
+        <select id="gender" required>
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+        <label>Mobile Number</label>
+        <input type="tel" id="mobile" required>
+        <label>Email</label>
+        <input type="email" id="email">
+        <label>Full Address</label>
+        <input type="text" id="address" required>
+      </fieldset>
+
+      <!-- ID Proof -->
+      <fieldset>
+        <legend>ID Proof</legend>
+        <label>ID Type</label>
+        <select id="idType" required>
+          <option value="">Select</option>
+          <option>Aadhar Card</option>
+          <option>PAN Card</option>
+          <option>Passport</option>
+          <option>Voter ID</option>
+        </select>
+        <label>ID Number</label>
+        <input type="text" id="idNumber" required>
+        <label>Aadhar Card Image</label>
+        <input type="file" id="aadharImage" accept="image/*">
+        <label>Signature Image</label>
+        <input type="file" id="signatureImage" accept="image/*">
+      </fieldset>
+
+      <!-- Room Details -->
+      <fieldset>
+        <legend>Room Details</legend>
+        <label>Date of Living</label>
+        <input type="date" id="livingDate" required>
+        <label>Number of Guests (1-4)</label>
+        <input type="number" id="guests" min="1" max="4" required>
+      </fieldset>
+
+      <!-- Payment -->
+      <fieldset>
+        <legend>Payment Details</legend>
+        <label>Room Rent (per month)</label>
+        <input type="number" id="roomRent" required>
+        <label>Advance Paid</label>
+        <input type="number" id="advance" required>
+        <label>Previous Electric Meter Reading</label>
+        <input type="number" id="meterReading" required>
+      </fieldset>
+
+      <!-- Password -->
+      <fieldset>
+        <legend>Set Password</legend>
+        <label>Create Password</label>
+        <input type="password" id="userPassword" required>
+      </fieldset>
+
+      <button type="submit">Submit Details</button>
+    </form>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    // ✅ Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-e_jlc5bQHfoGZj75oHh-3Pf6YfP4dl4",
+      authDomain: "jp-residency-7c40a.firebaseapp.com",
+      databaseURL: "https://jp-residency-7c40a-default-rtdb.firebaseio.com",
+      projectId: "jp-residency-7c40a",
+      storageBucket: "jp-residency-7c40a.firebasestorage.app",
+      messagingSenderId: "509355957860",
+      appId: "1:509355957860:web:aa4b3353966dd39f62c971"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ✅ Form submit
+    document.getElementById("registrationForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      // Collect values
+      const fullName = document.getElementById("fullName").value;
+      const gender = document.getElementById("gender").value;
+      const mobile = document.getElementById("mobile").value;
+      const email = document.getElementById("email").value;
+      const address = document.getElementById("address").value;
+      const idType = document.getElementById("idType").value;
+      const idNumber = document.getElementById("idNumber").value;
+      const livingDate = document.getElementById("livingDate").value;
+      const guests = document.getElementById("guests").value;
+      const roomRent = document.getElementById("roomRent").value;
+      const advance = document.getElementById("advance").value;
+      const meterReading = document.getElementById("meterReading").value;
+      const userPassword = document.getElementById("userPassword").value;
+
+      // Generate safe 4-digit reg no
+      const regNumber = Math.floor(1000 + Math.random() * 9000);
+
+      const userData = {
+        fullName, gender, mobile, email, address,
+        idType, idNumber, livingDate, guests,
+        roomRent, advance, meterReading,
+        userPassword, regNumber
+      };
+
+      // Push data safely
+      const usersRef = ref(db, "users");
+      push(usersRef, userData)
+        .then(() => {
+          alert(`Welcome ${fullName} to JP Residency!\nYour Registration Number is: ${regNumber}\nYour Password is: ${userPassword}`);
+          document.getElementById("registrationForm").reset();
+        })
+        .catch((error) => {
+          alert("Error saving data: " + error.message);
+        });
+    });
+  </script>
+</body>
+</html>
